@@ -57,6 +57,22 @@ const PALETTES = {
 },
 };
 
+export const THEME_LABELS = {
+  'Pink Love': 'Rosa',
+  'Midnight Blue': 'Azul',
+  'Royal Purple': 'Morado',
+  'Jade Green': 'Jade',
+  'Sunset Orange': 'Naranja',
+  'Dark Dream': 'Oscuro',
+};
+
+/** Acepta la clave ('Pink Love') o un hex viejo guardado en base_color. */
+export function resolveThemeKey(stored) {
+  if (stored && PALETTES[stored]) return stored;
+  const match = Object.keys(PALETTES).find((key) => PALETTES[key].primary === stored);
+  return match || 'Royal Purple';
+}
+
 export const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {

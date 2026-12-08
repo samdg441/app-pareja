@@ -12,7 +12,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { useTheme } from '../theme/ThemeContext';
+import { useTheme, resolveThemeKey, THEME_LABELS } from '../theme/ThemeContext';
 import { supabase } from '../lib/supabase';
 import { linkPartner, skipPairing as skipPairingUtil } from '../lib/pairing';
 
@@ -92,9 +92,8 @@ const AuthScreen = ({ navigation }) => {
       return;
     }
 
-    // Aplicar el tema guardado si existe
-    if (profile.base_color && themes[profile.base_color]) {
-      setActiveThemeKey(profile.base_color);
+    if (profile.base_color) {
+      setActiveThemeKey(resolveThemeKey(profile.base_color));
     }
 
     setMyPairingCode(profile.pairing_code || '');
@@ -111,21 +110,21 @@ const AuthScreen = ({ navigation }) => {
   // ─── Login / Registro ─────────────────────────────────────────
   const handleAuth = async () => {
     if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields.');
+      Alert.alert('Error', 'Completa el correo y la contraseña.');
       return;
     }
     setLoading(true);
     if (isSignUp) {
       const { error } = await supabase.auth.signUp({ email, password });
       if (error) {
-        Alert.alert('Sign Up Failed', error.message);
+        Alert.alert('No se pudo crear la cuenta', error.message);
       } else {
-        Alert.alert('Check your email', 'Please verify your email address to continue.');
+        Alert.alert('Revisa tu correo', 'Confirma tu correo para continuar.');
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        Alert.alert('Login Failed', error.message);
+        Alert.alert('No se pudo entrar', error.message);
       }
     }
     setLoading(false);
@@ -134,7 +133,7 @@ const AuthScreen = ({ navigation }) => {
   // ─── Guardar perfil ────────────────────────────────────────────
   const handleSaveProfile = async () => {
     if (!username.trim()) {
-      Alert.alert('Missing username', 'Please enter a username.');
+      Alert.alert('Falta el nombre', 'Escribe un nombre de usuario.');
       return;
     }
     setLoading(true);
@@ -183,7 +182,7 @@ const AuthScreen = ({ navigation }) => {
   // ─── Vincular pareja ─────────────────────────────────────────
   const handlePairPartner = async () => {
     if (!partnerCode.trim()) {
-      Alert.alert('Missing code', 'Please enter your partner\'s code.');
+      Alert.alert('Falta el código', 'Escribe el código de tu pareja.');
       return;
     }
     setLoading(true);
@@ -223,13 +222,12 @@ const AuthScreen = ({ navigation }) => {
     <View style={[styles.box, { borderColor: theme.border, backgroundColor: theme.cardBackground }]}>
       <TextInput
         style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
-        placeholder="NOMBRE USUARIO"
+        placeholder="CORREO"
         placeholderTextColor={theme.textSecondary}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         keyboardType="email-address"
-        fontFamily="PressStart2P-Regular"
       />
       <TextInput
         style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
@@ -238,22 +236,8 @@ const AuthScreen = ({ navigation }) => {
         value={password}
         onChangeText={setPassword}
         secureTextEntry
-        fontFamily="PressStart2P-Regular"
       />
-      <TouchableOpacity
-        style={[styles.connectButton, { backgroundColor: theme.primary }]}
-        onPress={handleAuth}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color={theme.headerTint} />
-        ) : (
-          <Text style={[styles.connectButtonText, { color: theme.headerTint }]}>
-            {isSignUp ? 'CREAR CUENTA' : 'INICIAR SESIÓN'}
-          </Text>
-        )}
-      </TouchableOpacity>
-      <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)} style={{ marginTop: 12 }}>
+      <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)} style={{ marginTop: 4 }}>
         <Text style={[styles.switchText, { color: theme.textSecondary }]}>
           {isSignUp ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate'}
         </Text>
@@ -271,10 +255,9 @@ const AuthScreen = ({ navigation }) => {
         value={username}
         onChangeText={setUsername}
         autoCapitalize="none"
-        fontFamily="PressStart2P-Regular"
       />
 
-      <Text style={[styles.label, { color: theme.textPrimary }]}>COLOR TEMA</Text>
+      <Text style={[styles.label, { color: theme.textPrimary }]}>COLOR DEL TEMA</Text>
       <View style={styles.themeGrid}>
         {Object.keys(themes).map((themeKey) => {
           const palette = themes[themeKey];
@@ -295,7 +278,7 @@ const AuthScreen = ({ navigation }) => {
             >
               <View style={[styles.colorPreviewSmall, { backgroundColor: palette.primary }]} />
               <Text style={[styles.themeNameSmall, { color: palette.textPrimary }]} numberOfLines={1}>
-                {themeKey}
+                {THEME_LABELS[themeKey] || themeKey}
               </Text>
             </TouchableOpacity>
           );
@@ -304,11 +287,10 @@ const AuthScreen = ({ navigation }) => {
 
       <TextInput
         style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
-        placeholder="AVATAR URL (opcional)"
+        placeholder="Enlace del avatar (opcional)"
         placeholderTextColor={theme.textSecondary}
         value={avatarUrl}
         onChangeText={setAvatarUrl}
-        fontFamily="PressStart2P-Regular"
       />
       <TouchableOpacity
         style={[styles.connectButton, { backgroundColor: theme.primary }]}
@@ -338,7 +320,6 @@ const AuthScreen = ({ navigation }) => {
         onChangeText={setPartnerCode}
         autoCapitalize="characters"
         maxLength={6}
-        fontFamily="PressStart2P-Regular"
       />
       <TouchableOpacity
         style={[styles.connectButton, { backgroundColor: theme.primary }]}
@@ -403,7 +384,11 @@ const AuthScreen = ({ navigation }) => {
             activeOpacity={0.8}
             disabled={loading}
           >
-            <Text style={[styles.startButtonText, { color: theme.headerTint }]}>START!</Text>
+            {loading ? (
+              <ActivityIndicator color={theme.headerTint} />
+            ) : (
+              <Text style={[styles.startButtonText, { color: theme.headerTint }]}>START!</Text>
+            )}
           </TouchableOpacity>
         )}
       </ScrollView>
@@ -444,8 +429,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   input: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 16,
     borderWidth: 2,
     borderRadius: 0,
     paddingHorizontal: 10,
@@ -460,8 +444,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   connectButtonText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 12,
+    fontSize: 15,
+    fontWeight: '700',
   },
   startButton: {
     width: '100%',
@@ -476,13 +460,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   switchText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 9,
+    fontSize: 14,
     textAlign: 'center',
   },
   label: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 14,
+    fontWeight: '700',
     marginBottom: 8,
   },
   themeGrid: {
@@ -509,13 +492,13 @@ const styles = StyleSheet.create({
     borderColor: '#000',
   },
   themeNameSmall: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 8,
+    fontSize: 13,
+    fontWeight: '600',
     flexShrink: 1,
   },
   codeDisplay: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 13,
+    fontSize: 16,
+    fontWeight: '700',
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -528,7 +511,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   skipButtonText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

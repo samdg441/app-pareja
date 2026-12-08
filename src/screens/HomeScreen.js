@@ -83,7 +83,7 @@ const registerForPushNotificationsAsync = async () => {
 
     return tokenData.data;
   } catch (error) {
-    Alert.alert('Error Push Token', error.message);
+    Alert.alert('No se pudieron activar las notificaciones', error.message);
     console.error('registerForPushNotificationsAsync error:', error);
     return null;
   }
@@ -192,13 +192,7 @@ const HomeScreen = () => {
           .eq('id', user.id);
 
         if (error) {
-          Alert.alert('Error Supabase', error.message);
           console.error('Error al guardar push_token:', error);
-        } else {
-          Alert.alert(
-            'Éxito',
-            `Token guardado en BD: ${token.substring(0, 10)}...`
-          );
         }
       } catch (catchError) {
         Alert.alert('Error inesperado', catchError.message || 'Error al guardar token');
@@ -375,9 +369,9 @@ const HomeScreen = () => {
         </Animated.View>
       )}
 
-      <Text style={[styles.title, { color: theme.textPrimary }]}>TOUCH</Text>
+      <Text style={[styles.title, { color: theme.textPrimary }]}>TOQUE</Text>
       <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        SI EXTRAÑAS A TU PAREJA
+        Si extrañas a tu pareja
       </Text>
 
       <Animated.View
@@ -409,25 +403,17 @@ const HomeScreen = () => {
           ]}
         >
           <Text style={[styles.sendButtonText, { color: theme.headerTint }]}>
-            TOCA PARA ENVIAR AMOR!
+            Toca para enviar amor
           </Text>
         </Animated.View>
       </TouchableOpacity>
 
       <View style={[styles.statusContainer, { borderColor: theme.border }]}>
         <Text style={[styles.statusText, { color: theme.textPrimary }]}>
-          TOQUES DE AMOR: {touchesCount}
+          Toques de amor: {touchesCount}
         </Text>
       </View>
 
-      <TouchableOpacity
-        style={[styles.testBuzzButton, { borderColor: theme.border }]}
-        onPress={() => Vibration.vibrate([0, 150, 100, 150])}
-      >
-        <Text style={[styles.testBuzzText, { color: theme.textSecondary }]}>
-          TEST BUZZ
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 };
@@ -453,8 +439,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   toastText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 14,
     textAlign: 'center',
   },
   title: {
@@ -464,11 +449,10 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   subtitle: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 16,
     textAlign: 'center',
     marginBottom: 30,
-    lineHeight: 16,
+    lineHeight: 22,
   },
   heartBox: {
     width: 200,
@@ -492,8 +476,8 @@ const styles = StyleSheet.create({
     borderColor: '#000',
   },
   sendButtonText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 16,
+    fontWeight: '700',
     textAlign: 'center',
   },
   statusContainer: {
@@ -503,18 +487,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   statusText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
-  },
-  testBuzzButton: {
-    marginTop: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderWidth: 2,
-    borderRadius: 4,
-  },
-  testBuzzText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 15,
+    fontWeight: '700',
   },
 });

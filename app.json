@@ -20,7 +20,6 @@
         "foregroundImage": "./assets/icon.jpg",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
       "package": "com.samdg441.app",
       "googleServicesFile": "./google-services.json"
     },

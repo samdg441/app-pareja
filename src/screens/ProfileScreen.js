@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useNavigation } from '@react-navigation/native';
-import { useTheme } from '../theme/ThemeContext';
+import { useTheme, resolveThemeKey, THEME_LABELS } from '../theme/ThemeContext';
 import { supabase } from '../lib/supabase';
 import { linkPartner } from '../lib/pairing';
 
@@ -122,10 +122,9 @@ const ProfileScreen = () => {
         .map((l) => l.date);
       setStreak(computeStreak(loggedDates));
 
-      const matchingTheme = Object.keys(themes).find(
-        key => themes[key].primary === userProfile.base_color
-      );
-      setSavedThemeKey(matchingTheme || 'Royal Purple');
+      const themeKey = resolveThemeKey(userProfile.base_color);
+      setSavedThemeKey(themeKey);
+      setActiveThemeKey(themeKey);
 
       setEditUsername(userProfile.username || '');
       setEditAvatar(userProfile.avatar_url || '👤');
@@ -136,7 +135,7 @@ const ProfileScreen = () => {
           .select('username')
           .eq('id', userProfile.partner_id)
           .single();
-        setPartnerName(partner?.username || 'PARTNER');
+        setPartnerName(partner?.username || 'Pareja');
       }
     } catch (err) {
       console.error('Load profile error:', err);
@@ -155,10 +154,9 @@ const ProfileScreen = () => {
     if (!profile) return;
     setSavingTheme(true);
     try {
-      const newPrimary = themes[activeThemeKey].primary;
       const { error } = await supabase
         .from('profiles')
-        .update({ base_color: newPrimary })
+        .update({ base_color: activeThemeKey })
         .eq('id', profile.id);
       if (error) throw error;
       setSavedThemeKey(activeThemeKey);
@@ -242,7 +240,7 @@ const ProfileScreen = () => {
       >
         <View style={[styles.colorPreview, { backgroundColor: palette.primary }]} />
         <Text style={[styles.themeName, { color: palette.textPrimary }]} numberOfLines={1}>
-          {themeKey}
+          {THEME_LABELS[themeKey] || themeKey}
         </Text>
       </TouchableOpacity>
     );
@@ -252,7 +250,7 @@ const ProfileScreen = () => {
   if (loadingProfile) {
     return (
       <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <Text style={[styles.loadingText, { color: theme.primary }]}>LOADING DATA...</Text>
+        <Text style={[styles.loadingText, { color: theme.primary }]}>Cargando...</Text>
       </View>
     );
   }
@@ -297,7 +295,7 @@ const ProfileScreen = () => {
               {profile?.username || 'PLAYER_ONE'}
             </Text>
             <Text style={[styles.level, { color: theme.textSecondary }]}>
-              LV. {Math.floor(touches / 10) + 1}
+              Nivel {Math.floor(touches / 10) + 1}
             </Text>
           </View>
         </View>
@@ -306,23 +304,23 @@ const ProfileScreen = () => {
         <View style={styles.statsRow}>
           <View style={[styles.statCard, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}>
             <Text style={[styles.statValue, { color: theme.primary }]}>{touches}</Text>
-            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Touches</Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Toques</Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}>
             <Text style={[styles.statValue, { color: theme.primary }]}>{streak}</Text>
-            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Streak</Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Racha</Text>
           </View>
         </View>
 
         {/* Partner */}
         <View style={[styles.partnerBox, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}>
-          <Text style={[styles.partnerTitle, { color: theme.primary }]}>LINKED WITH</Text>
+          <Text style={[styles.partnerTitle, { color: theme.primary }]}>Unido con</Text>
           <Text style={[styles.partnerName, { color: theme.textPrimary }]}>
-            {profile?.partner_id ? `♥ ${partnerName} ♥` : 'No partner linked'}
+            {profile?.partner_id ? partnerName : 'Sin pareja vinculada'}
           </Text>
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.primary }]}>THEME COLORS</Text>
+        <Text style={[styles.sectionTitle, { color: theme.primary }]}>COLORES</Text>
         <View style={styles.themeGrid}>
           {Object.keys(themes).map(renderThemeCard)}
         </View>
@@ -358,12 +356,11 @@ const ProfileScreen = () => {
           >
             <Text style={[styles.modalTitle, { color: theme.primary }]}>AJUSTES</Text>
 
-            <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>USERNAME</Text>
+            <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>Usuario</Text>
             <TextInput
               style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
               value={editUsername}
               onChangeText={setEditUsername}
-              fontFamily="PressStart2P-Regular"
             />
 
             <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>AVATAR</Text>
@@ -380,35 +377,33 @@ const ProfileScreen = () => {
             </View>
             <TextInput
               style={[styles.input, { color: theme.textPrimary, borderColor: theme.border, marginTop: 8 }]}
-              placeholder="or enter image URL"
+              placeholder="o pega un enlace"
               placeholderTextColor={theme.textSecondary}
               value={editAvatar}
               onChangeText={setEditAvatar}
-              fontFamily="PressStart2P-Regular"
             />
 
-            <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>PAIRING CODE</Text>
+            <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>Código</Text>
             <View style={styles.codeRow}>
               <Text style={[styles.codeText, { color: theme.primary }]}>
                 {profile?.pairing_code || '------'}
               </Text>
               <TouchableOpacity onPress={handleCopyCode} style={styles.copyButton}>
-                <Text style={[styles.copyButtonText, { color: theme.headerTint }]}>COPY</Text>
+                <Text style={[styles.copyButtonText, { color: theme.headerTint }]}>Copiar</Text>
               </TouchableOpacity>
             </View>
 
             {!profile?.partner_id ? (
               <>
-                <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>LINK PARTNER</Text>
+                <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>Vincular pareja</Text>
                 <TextInput
                   style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
-                  placeholder="Partner's code"
+                  placeholder="Código de tu pareja"
                   placeholderTextColor={theme.textSecondary}
                   value={partnerCode}
                   onChangeText={setPartnerCode}
                   maxLength={6}
                   autoCapitalize="characters"
-                  fontFamily="PressStart2P-Regular"
                 />
                 <TouchableOpacity
                   style={[styles.modalButton, { backgroundColor: theme.primary }]}
@@ -418,13 +413,13 @@ const ProfileScreen = () => {
                   {linking ? (
                     <ActivityIndicator color={theme.headerTint} />
                   ) : (
-                    <Text style={[styles.modalButtonText, { color: theme.headerTint }]}>LINK</Text>
+                    <Text style={[styles.modalButtonText, { color: theme.headerTint }]}>Vincular</Text>
                   )}
                 </TouchableOpacity>
               </>
             ) : (
               <Text style={[styles.linkedMessage, { color: theme.textSecondary }]}>
-                ✓ Linked successfully
+                Ya están vinculados
               </Text>
             )}
 
@@ -436,7 +431,7 @@ const ProfileScreen = () => {
               {savingProfile ? (
                 <ActivityIndicator color={theme.headerTint} />
               ) : (
-                <Text style={[styles.modalButtonText, { color: theme.headerTint }]}>SAVE & CONFIRM</Text>
+                <Text style={[styles.modalButtonText, { color: theme.headerTint }]}>Guardar</Text>
               )}
             </TouchableOpacity>
 
@@ -445,7 +440,7 @@ const ProfileScreen = () => {
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.closeButton} onPress={() => setIsSettingsVisible(false)}>
-              <Text style={[styles.closeButtonText, { color: theme.textSecondary }]}>CLOSE</Text>
+              <Text style={[styles.closeButtonText, { color: theme.textSecondary }]}>Cerrar</Text>
             </TouchableOpacity>
           </ScrollView>
         </View>
@@ -463,7 +458,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    fontFamily: 'PressStart2P-Regular',
     fontSize: 16,
   },
   retroToast: {
@@ -478,8 +472,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   toastText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 14,
     textAlign: 'center',
   },
   container: { flex: 1 },
@@ -490,41 +483,41 @@ const styles = StyleSheet.create({
   avatar: { width: 70, height: 70, borderRadius: 10, borderWidth: 3, justifyContent: 'center', alignItems: 'center', marginRight: 15 },
   avatarEmoji: { fontSize: 36 },
   headerText: { flex: 1 },
-  playerName: { fontFamily: 'PressStart2P-Regular', fontSize: 16, marginBottom: 4 },
-  level: { fontFamily: 'PressStart2P-Regular', fontSize: 12 },
+  playerName: { fontSize: 20, fontWeight: '700', marginBottom: 4 },
+  level: { fontSize: 14 },
   statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
   statCard: { flex: 1, borderWidth: 2, paddingVertical: 15, alignItems: 'center', marginHorizontal: 5, borderRadius: 4 },
-  statValue: { fontFamily: 'PressStart2P-Regular', fontSize: 22 },
-  statLabel: { fontFamily: 'PressStart2P-Regular', fontSize: 10, marginTop: 5 },
+  statValue: { fontSize: 28, fontWeight: '700' },
+  statLabel: { fontSize: 13, marginTop: 5 },
   partnerBox: { borderWidth: 2, padding: 15, alignItems: 'center', marginBottom: 25, borderRadius: 4 },
-  partnerTitle: { fontFamily: 'PressStart2P-Regular', fontSize: 12, marginBottom: 8 },
-  partnerName: { fontFamily: 'PressStart2P-Regular', fontSize: 14 },
+  partnerTitle: { fontSize: 13, marginBottom: 8 },
+  partnerName: { fontSize: 18, fontWeight: '700' },
   sectionTitle: { fontFamily: 'PressStart2P-Regular', fontSize: 14, marginBottom: 15, textAlign: 'center' },
   themeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   themeCard: { width: '48%', paddingVertical: 14, paddingHorizontal: 12, borderRadius: 10, marginBottom: 12, flexDirection: 'row', alignItems: 'center' },
   colorPreview: { width: 20, height: 20, borderRadius: 4, marginRight: 10, borderWidth: 1, borderColor: '#000' },
-  themeName: { fontFamily: 'PressStart2P-Regular', fontSize: 9, flexShrink: 1 },
+  themeName: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
   saveThemeButton: { marginTop: 20, paddingVertical: 14, borderWidth: 3, borderColor: '#000', alignItems: 'center', marginHorizontal: 20 },
-  saveThemeButtonText: { fontFamily: 'PressStart2P-Regular', fontSize: 14 },
+  saveThemeButtonText: { fontSize: 16, fontWeight: '700' },
   // Modal
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center' },
   modalBox: { width: '85%', borderWidth: 4, borderRadius: 8, maxHeight: '85%' },
   modalScroll: { padding: 20, alignItems: 'center' },
   modalTitle: { fontFamily: 'PressStart2P-Regular', fontSize: 16, marginBottom: 20 },
-  inputLabel: { fontFamily: 'PressStart2P-Regular', fontSize: 11, marginBottom: 4, alignSelf: 'flex-start' },
-  input: { fontFamily: 'PressStart2P-Regular', fontSize: 11, borderWidth: 2, paddingHorizontal: 10, paddingVertical: 10, marginBottom: 15, width: '100%' },
+  inputLabel: { fontSize: 13, fontWeight: '700', marginBottom: 4, alignSelf: 'flex-start' },
+  input: { fontSize: 16, borderWidth: 2, paddingHorizontal: 10, paddingVertical: 10, marginBottom: 15, width: '100%' },
   avatarRow: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginBottom: 10 },
   avatarOption: { width: 50, height: 50, borderWidth: 2, justifyContent: 'center', alignItems: 'center', borderRadius: 8 },
   avatarEmojiSmall: { fontSize: 28 },
   codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: 15 },
-  codeText: { fontFamily: 'PressStart2P-Regular', fontSize: 14, letterSpacing: 4 },
+  codeText: { fontSize: 18, fontWeight: '700', letterSpacing: 4 },
   copyButton: { backgroundColor: '#222', padding: 8, borderWidth: 2, borderColor: '#000' },
-  copyButtonText: { fontFamily: 'PressStart2P-Regular', fontSize: 10 },
-  linkedMessage: { fontFamily: 'PressStart2P-Regular', fontSize: 12, marginBottom: 15 },
+  copyButtonText: { fontSize: 13, fontWeight: '700' },
+  linkedMessage: { fontSize: 14, marginBottom: 15 },
   modalButton: { width: '100%', paddingVertical: 12, borderWidth: 3, borderColor: '#000', alignItems: 'center', marginBottom: 10 },
-  modalButtonText: { fontFamily: 'PressStart2P-Regular', fontSize: 13 },
+  modalButtonText: { fontSize: 16, fontWeight: '700' },
   logoutButton: { width: '100%', paddingVertical: 12, borderWidth: 3, borderColor: '#FF4444', alignItems: 'center', marginBottom: 15, marginTop: 5 },
-  logoutText: { fontFamily: 'PressStart2P-Regular', fontSize: 12 },
+  logoutText: { fontSize: 15, fontWeight: '700' },
   closeButton: { marginTop: 10, padding: 10 },
-  closeButtonText: { fontFamily: 'PressStart2P-Regular', fontSize: 11 },
+  closeButtonText: { fontSize: 15 },
 });

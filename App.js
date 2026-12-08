@@ -65,15 +65,15 @@ function MainTabs() {
         headerTintColor: theme.headerTint,
         headerTitleStyle: {
           fontFamily: 'PressStart2P-Regular',
-          fontSize: 14,
+          fontSize: 12,
         },
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Calendar" component={CalendarScreen} />
-      <Tab.Screen name="AddTask" component={AddTaskScreen} options={{ title: 'Add Task' }} />
-      <Tab.Screen name="Pet" component={PetScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Inicio' }} />
+      <Tab.Screen name="Calendar" component={CalendarScreen} options={{ title: 'Calendario' }} />
+      <Tab.Screen name="AddTask" component={AddTaskScreen} options={{ title: 'Rutina' }} />
+      <Tab.Screen name="Pet" component={PetScreen} options={{ title: 'Mascota' }} />
+      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Perfil' }} />
     </Tab.Navigator>
   );
 }

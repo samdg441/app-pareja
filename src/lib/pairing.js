@@ -51,7 +51,9 @@ export async function skipPairing(userId) {
     couple_id: userId,
     hunger: 50,
     happiness: 50,
+    sleep: 50,
     pet_action: 'idle',
+    last_updated_at: new Date().toISOString(),
   });
 
   if (petError) {

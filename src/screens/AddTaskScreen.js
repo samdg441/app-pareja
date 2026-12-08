@@ -25,6 +25,16 @@ const COLOR_SCALES = {
 };
 
 const SCALE_NAMES = Object.keys(COLOR_SCALES);
+const SCALE_LABELS = {
+  Red: 'Rojo',
+  Blue: 'Azul',
+  Green: 'Verde',
+  Purple: 'Morado',
+  Pink: 'Rosa',
+  Orange: 'Naranja',
+  Teal: 'Verde agua',
+  Gold: 'Dorado',
+};
 
 const AddTaskScreen = () => {
   const { theme } = useTheme();
@@ -43,7 +53,7 @@ const AddTaskScreen = () => {
 
   const handleSave = async () => {
     if (!trackerName.trim()) {
-      Alert.alert('Missing name', 'Please enter a tracker name.');
+      Alert.alert('Falta el nombre', 'Escribe el nombre de la rutina.');
       return;
     }
 
@@ -52,7 +62,7 @@ const AddTaskScreen = () => {
       // 1. Obtener usuario autenticado
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
-        Alert.alert('Error', 'Debes iniciar sesión para crear un tracker.');
+        Alert.alert('Error', 'Debes iniciar sesión para crear una rutina.');
         return;
       }
 
@@ -84,12 +94,12 @@ const AddTaskScreen = () => {
         return;
       }
 
-      Alert.alert('¡Tracker Guardado!', `"${trackerName}" creado con la escala ${selectedScale}.`);
+      Alert.alert('Rutina guardada', `"${trackerName}" quedó con la escala ${SCALE_LABELS[selectedScale]}.`);
       setTrackerName('');
       setSelectedScale('Blue');
       setLevels({ 1: '1-3', 2: '4-6', 3: '7-9', 4: '10+' });
     } catch (error) {
-      Alert.alert('Error', 'No se pudo guardar el tracker.');
+      Alert.alert('Error', 'No se pudo guardar la rutina.');
       console.error(error);
     } finally {
       setSaving(false);
@@ -102,7 +112,7 @@ const AddTaskScreen = () => {
       contentContainerStyle={styles.content}
     >
       <Text style={[styles.title, { color: theme.primary }]}>
-        CREATE NEW TRACKER
+        NUEVA RUTINA
       </Text>
 
       {/* Tracker name input */}
@@ -115,16 +125,15 @@ const AddTaskScreen = () => {
             backgroundColor: theme.cardBackground,
           },
         ]}
-        placeholder="Tracker Name"
+        placeholder="Nombre de la rutina"
         placeholderTextColor={theme.textSecondary}
         value={trackerName}
         onChangeText={setTrackerName}
-        fontFamily="PressStart2P-Regular"
       />
 
       {/* Color scale picker */}
       <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
-        COLOR SCALE
+        ESCALA DE COLOR
       </Text>
       <View style={styles.scaleGrid}>
         {SCALE_NAMES.map(scaleName => (
@@ -149,7 +158,7 @@ const AddTaskScreen = () => {
               ))}
             </View>
             <Text style={[styles.scaleName, { color: theme.textPrimary }]}>
-              {scaleName}
+              {SCALE_LABELS[scaleName]}
             </Text>
           </TouchableOpacity>
         ))}
@@ -157,7 +166,7 @@ const AddTaskScreen = () => {
 
       {/* Intensity level definitions */}
       <Text style={[styles.sectionTitle, { color: theme.textPrimary, marginTop: 20 }]}>
-        INTENSITY LEVELS
+        NIVELES
       </Text>
       {[1, 2, 3, 4].map(level => (
         <View key={level} style={styles.levelRow}>
@@ -176,11 +185,10 @@ const AddTaskScreen = () => {
                 backgroundColor: theme.cardBackground,
               },
             ]}
-            placeholder={`Level ${level} range`}
+            placeholder={`Nivel ${level}`}
             placeholderTextColor={theme.textSecondary}
             value={levels[level]}
             onChangeText={text => setLevels(prev => ({ ...prev, [level]: text }))}
-            fontFamily="PressStart2P-Regular"
           />
         </View>
       ))}
@@ -195,7 +203,7 @@ const AddTaskScreen = () => {
           <ActivityIndicator color={theme.headerTint} />
         ) : (
           <Text style={[styles.saveButtonText, { color: theme.headerTint }]}>
-            SAVE TRACKER
+            Guardar rutina
           </Text>
         )}
       </TouchableOpacity>
@@ -216,21 +224,20 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: 'PressStart2P-Regular',
-    fontSize: 18,
+    fontSize: 14,
     textAlign: 'center',
     marginBottom: 25,
   },
   input: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 16,
     borderWidth: 3,
     padding: 12,
     marginBottom: 20,
     borderRadius: 0,
   },
   sectionTitle: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 13,
+    fontSize: 16,
+    fontWeight: '700',
     marginBottom: 12,
   },
   scaleGrid: {
@@ -259,8 +266,8 @@ const styles = StyleSheet.create({
     borderColor: '#000',
   },
   scaleName: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 14,
+    fontWeight: '600',
   },
   levelRow: {
     flexDirection: 'row',
@@ -277,8 +284,7 @@ const styles = StyleSheet.create({
   },
   levelInput: {
     flex: 1,
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 16,
     borderWidth: 2,
     padding: 10,
   },
@@ -290,7 +296,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   saveButtonText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 14,
+    fontSize: 16,
+    fontWeight: '700',
   },
 });

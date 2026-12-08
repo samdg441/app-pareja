@@ -1,0 +1,54 @@
+Cambia [RAZA] por la raza que quieras (corgi, shiba inu, golden retriever, french bulldog, etc.).
+Genera EN ESTE ORDEN. En cada imagen después de la primera, adjunta la anterior como referencia.
+Un solo perro por imagen. Mismo tamaño, mismo lugar en el cuadro, mismo collar.
+Fondo negro. Luego quita el negro para dejarlo transparente antes de meterlo en la app.
+
+================================================================================
+ESTILO FIJO (ya va incluido en cada prompt de abajo)
+================================================================================
+
+16-bit pixel-art pet sprite of a single [RAZA], strict side profile facing left, full body centered, same scale in every image. Cute Tamagotchi / Stardew-like virtual pet, not a mascot logo and not a smooth illustration. Hard pixels only, limited color palette, 1px dark outline, no anti-aliasing, no gradients, no blur, no drop shadow, no ground, no scenery, no text. Solid black background. Pink collar with a small purple heart tag. Same character, same coat colors, same collar, same pixel size across all frames.
+
+================================================================================
+1. IDLE — FRAME 1 (ojos abiertos) — genera esta primero
+================================================================================
+
+16-bit pixel-art pet sprite of a single [RAZA], strict side profile facing left, full body centered, same scale in every image. Cute Tamagotchi / Stardew-like virtual pet, not a mascot logo and not a smooth illustration. Hard pixels only, limited color palette, 1px dark outline, no anti-aliasing, no gradients, no blur, no drop shadow, no ground, no scenery, no text. Solid black background. Pink collar with a small purple heart tag. Same character, same coat colors, same collar, same pixel size across all frames. Standing still on all four legs, alert, eyes wide open, mouth closed, ears in a natural resting pose. Neutral idle. One dog only.
+
+================================================================================
+2. IDLE — FRAME 2 (parpadeo) — adjunta el frame 1 como referencia
+================================================================================
+
+16-bit pixel-art pet sprite of a single [RAZA], strict side profile facing left, full body centered, same scale in every image. Cute Tamagotchi / Stardew-like virtual pet, not a mascot logo and not a smooth illustration. Hard pixels only, limited color palette, 1px dark outline, no anti-aliasing, no gradients, no blur, no drop shadow, no ground, no scenery, no text. Solid black background. Pink collar with a small purple heart tag. Same character, same coat colors, same collar, same pixel size across all frames. Exact same standing pose, same pixels, same position in the frame as the reference. Only change: eyes half-closed in a blink. Everything else identical to the idle reference. One dog only.
+
+================================================================================
+3. COMIENDO — FRAME 1 — adjunta el idle como referencia del personaje
+================================================================================
+
+16-bit pixel-art pet sprite of a single [RAZA], strict side profile facing left, full body centered, same scale in every image. Cute Tamagotchi / Stardew-like virtual pet, not a mascot logo and not a smooth illustration. Hard pixels only, limited color palette, 1px dark outline, no anti-aliasing, no gradients, no blur, no drop shadow, no ground, no scenery, no text. Solid black background. Pink collar with a small purple heart tag. Same character, same coat colors, same collar, same pixel size across all frames. Same dog leaning down, head inside a small round pink food bowl filled with brown kibble, placed in front of the paws. Eating. Body still in side view. One dog only.
+
+================================================================================
+4. COMIENDO — FRAME 2 — adjunta el frame 1 de comer como referencia
+================================================================================
+
+16-bit pixel-art pet sprite of a single [RAZA], strict side profile facing left, full body centered, same scale in every image. Cute Tamagotchi / Stardew-like virtual pet, not a mascot logo and not a smooth illustration. Hard pixels only, limited color palette, 1px dark outline, no anti-aliasing, no gradients, no blur, no drop shadow, no ground, no scenery, no text. Solid black background. Pink collar with a small purple heart tag. Same character, same coat colors, same collar, same pixel size across all frames. Same dog, same bowl, same position as the reference. Head lifted just above the bowl, mouth slightly open, done chewing. Bowl stays in front of the paws. One dog only.
+
+================================================================================
+5. DURMIENDO — FRAME 1 — adjunta el idle como referencia del personaje
+================================================================================
+
+16-bit pixel-art pet sprite of a single [RAZA], strict side profile facing left, full body centered, same scale in every image. Cute Tamagotchi / Stardew-like virtual pet, not a mascot logo and not a smooth illustration. Hard pixels only, limited color palette, 1px dark outline, no anti-aliasing, no gradients, no blur, no drop shadow, no ground, no scenery, no text. Solid black background. Pink collar with a small purple heart tag. Same character, same coat colors, same collar, same pixel size across all frames. Same dog curled into a ball on its side, eyes fully closed, asleep. One pink pixel letter Z floating above the body. Collar still visible. One dog only.
+
+================================================================================
+6. DURMIENDO — FRAME 2 — adjunta el frame 1 de dormir como referencia
+================================================================================
+
+16-bit pixel-art pet sprite of a single [RAZA], strict side profile facing left, full body centered, same scale in every image. Cute Tamagotchi / Stardew-like virtual pet, not a mascot logo and not a smooth illustration. Hard pixels only, limited color palette, 1px dark outline, no anti-aliasing, no gradients, no blur, no drop shadow, no ground, no scenery, no text. Solid black background. Pink collar with a small purple heart tag. Same character, same coat colors, same collar, same pixel size across all frames. Exact same curled sleeping pose and position as the reference. Eyes closed. No Z letter. This is the breathing frame; do not move the dog. One dog only.
+
+================================================================================
+BUSQUEDA (itch.io, OpenGameArt, Pinterest) — opcional, no es para generar
+================================================================================
+
+16-bit dog pet sprite side view transparent [RAZA] pixel art tamagotchi idle eat sleep animation frames
+
+pixel art dog spritesheet side view pink collar virtual pet eating sleeping

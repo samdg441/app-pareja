@@ -14,10 +14,10 @@ import { useTheme } from '../theme/ThemeContext';
 import { supabase } from '../lib/supabase';
 import { syncEventReminders, parseLocalDate } from '../lib/notifications';
 
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const WEEKDAYS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 const MONTH_NAMES = [
-  'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
-  'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ];
 
 const CalendarScreen = () => {
@@ -246,9 +246,9 @@ const CalendarScreen = () => {
       {['my_habits', 'partner_habits', 'events'].map(view => {
         const isActive = currentView === view;
         const labels = {
-          my_habits: 'MIS HÁBITOS',
-          partner_habits: 'MI PAREJA',
-          events: 'CITAS / DATES',
+          my_habits: 'Hábitos',
+          partner_habits: 'Pareja',
+          events: 'Citas',
         };
         return (
           <TouchableOpacity
@@ -426,7 +426,7 @@ const CalendarScreen = () => {
             }}
           >
             <Text style={[styles.registerButtonText, { color: theme.headerTint }]}>
-              REGISTRAR ACTIVIDAD
+              Registrar actividad
             </Text>
           </TouchableOpacity>
         )}
@@ -567,7 +567,7 @@ const CalendarScreen = () => {
               onPress={() => setEventModalVisible(true)}
             >
               <Text style={[styles.addEventText, { color: theme.headerTint }]}>
-                + AGREGAR EVENTO
+                Agregar cita
               </Text>
             </TouchableOpacity>
           </View>
@@ -583,7 +583,6 @@ const CalendarScreen = () => {
                 placeholderTextColor={theme.textSecondary}
                 value={newEventTitle}
                 onChangeText={setNewEventTitle}
-                fontFamily="PressStart2P-Regular"
               />
               <TouchableOpacity
                 style={[styles.saveButton, { backgroundColor: theme.primary }]}
@@ -626,10 +625,9 @@ const styles = StyleSheet.create({
     marginTop: 60,
   },
   emptyText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 12,
+    fontSize: 16,
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: 24,
   },
   tabRow: {
     flexDirection: 'row',
@@ -647,8 +645,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   tabText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 8,
+    fontSize: 13,
+    fontWeight: '700',
   },
   trackerSelector: {
     flexDirection: 'row',
@@ -657,15 +655,14 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   trackerName: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 16,
+    fontWeight: '700',
     marginHorizontal: 10,
     textAlign: 'center',
     flexShrink: 1,
   },
   arrow: {
     fontSize: 20,
-    fontFamily: 'PressStart2P-Regular',
   },
   monthNav: {
     flexDirection: 'row',
@@ -675,8 +672,8 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   monthText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 14,
+    fontSize: 18,
+    fontWeight: '700',
   },
   weekdayRow: {
     flexDirection: 'row',
@@ -688,8 +685,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   weekdayText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 13,
+    fontWeight: '700',
   },
   grid: {
     flexDirection: 'row',
@@ -710,8 +707,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dayText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 14,
+    fontWeight: '600',
   },
   eventDot: {
     width: 6,
@@ -726,8 +723,8 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   eventListTitle: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 12,
+    fontSize: 15,
+    fontWeight: '700',
     marginBottom: 10,
   },
   eventItem: {
@@ -739,12 +736,10 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
   },
   eventText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 10,
+    fontSize: 15,
     flex: 1,
   },
   deleteEvent: {
-    fontFamily: 'PressStart2P-Regular',
     fontSize: 14,
     paddingHorizontal: 8,
   },
@@ -756,8 +751,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addEventText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 15,
+    fontWeight: '700',
   },
   registerButton: {
     marginVertical: 20,
@@ -767,8 +762,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   registerButtonText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 13,
+    fontSize: 16,
+    fontWeight: '700',
   },
   // Modal
   modalOverlay: {
@@ -786,12 +781,11 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontFamily: 'PressStart2P-Regular',
-    fontSize: 16,
+    fontSize: 14,
     marginBottom: 15,
   },
   modalDate: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 12,
+    fontSize: 16,
     marginBottom: 15,
   },
   intensityRow: {
@@ -809,8 +803,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   intensityText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 9,
+    fontSize: 11,
+    fontWeight: '700',
     color: '#000',
     textAlign: 'center',
   },
@@ -823,12 +817,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   saveButtonText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 13,
+    fontSize: 16,
+    fontWeight: '700',
   },
   cancelText: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 15,
     marginTop: 5,
   },
   input: {
@@ -836,7 +829,6 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     padding: 10,
     marginBottom: 15,
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 11,
+    fontSize: 16,
   },
 });

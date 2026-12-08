@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,8 +9,10 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../theme/ThemeContext';
 import { supabase } from '../lib/supabase';
+import { loadCoupleBond } from '../lib/petBond';
 
 // Assets
 const bgImage = require('../../assets/garden.png');
@@ -42,7 +44,15 @@ const PetScreen = () => {
   const [petAction, setPetAction] = useState('idle');
   const [frame, setFrame] = useState(1);
   const [coupleId, setCoupleId] = useState(null);
+  const [bond, setBond] = useState(0);
   const [loaded, setLoaded] = useState(false);
+
+  // Valores vivos: el cierre de "comer" lee esto, no el ánimo de cuando empezó
+  const statsRef = useRef({ hunger: 50, happiness: 50, sleep: 50, petAction: 'idle' });
+  statsRef.current = { hunger, happiness, sleep, petAction };
+  const coupleIdRef = useRef(null);
+  coupleIdRef.current = coupleId;
+  const eatToken = useRef(0);
 
   // Floating hearts
   const [hearts, setHearts] = useState([]);
@@ -56,116 +66,124 @@ const PetScreen = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // ── Cargar couple_id y estado inicial de la mascota ─────────────
-  useEffect(() => {
-    const fetchPetState = async () => {
-      try {
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        if (userError || !user) {
-          Alert.alert('Error', 'Debes iniciar sesión.');
-          return;
-        }
+  const applyStats = (next) => {
+    statsRef.current = next;
+    setHunger(next.hunger);
+    setHappiness(next.happiness);
+    setSleep(next.sleep);
+    setPetAction(next.petAction);
+  };
 
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('couple_id')
-          .eq('id', user.id)
-          .single();
-
-        if (!profile?.couple_id) {
-          Alert.alert('Error', 'No tienes una pareja vinculada.');
-          return;
-        }
-
-        setCoupleId(profile.couple_id);
-
-        const { data: petState, error: petError } = await supabase
-          .from('pet_state')
-          .select('*')
-          .eq('couple_id', profile.couple_id)
-          .maybeSingle();
-
-        if (petError) {
-          Alert.alert('Error', 'No se pudo cargar la mascota.');
-          return;
-        }
-
-        if (petState) {
-          const now = new Date();
-          const lastUpdated = new Date(petState.last_updated_at);
-          const hoursPassed = (now - lastUpdated) / (1000 * 60 * 60);
-
-          let newHunger = petState.hunger;
-          let newHappiness = petState.happiness;
-          let newSleep = petState.sleep;
-          const isSleeping = petState.pet_action === 'sleeping';
-
-          if (hoursPassed > 0) {
-            newHunger = Math.max(0, petState.hunger - Math.floor(hoursPassed) * 5);
-            newHappiness = Math.max(0, petState.happiness - Math.floor(hoursPassed) * 5);
-          }
-
-          if (hoursPassed > 0) {
-            const decayUnits = Math.floor(hoursPassed / 2);
-            if (isSleeping) {
-              newSleep = Math.min(100, petState.sleep + decayUnits * 5);
-            } else {
-              newSleep = Math.max(0, petState.sleep - decayUnits * 5);
-            }
-          }
-
-          setHunger(newHunger);
-          setHappiness(newHappiness);
-          setSleep(newSleep);
-          setPetAction(petState.pet_action);
-
-          // Actualizar la base de datos con los valores calculados
-          if (hoursPassed > 0) {
-            await supabase
-              .from('pet_state')
-              .update({
-                hunger: newHunger,
-                happiness: newHappiness,
-                sleep: newSleep,
-                last_updated_at: now.toISOString(),
-              })
-              .eq('couple_id', profile.couple_id);
-          }
-        } else {
-          const defaultState = {
-            couple_id: profile.couple_id,
-            hunger: 50,
-            happiness: 50,
-            sleep: 50,
-            pet_action: 'idle',
-            last_updated_at: new Date().toISOString(),
-          };
-          const { error: insertError } = await supabase
-            .from('pet_state')
-            .insert(defaultState);
-          if (insertError) {
-            Alert.alert('Error', 'No se pudo crear el estado de la mascota.');
-            return;
-          }
-          setHunger(50);
-          setHappiness(50);
-          setSleep(50);
-          setPetAction('idle');
-        }
-      } catch (err) {
-        console.error('Error al cargar la mascota:', err);
-        Alert.alert('Error', 'Ocurrió un error inesperado.');
-      } finally {
-        setLoaded(true);
+  // ── Cargar mascota y amor. Se repite al volver a la pestaña. ──
+  const fetchPetState = useCallback(async () => {
+    try {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        Alert.alert('Error', 'Debes iniciar sesión.');
+        return;
       }
-    };
 
-    fetchPetState();
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('couple_id')
+        .eq('id', user.id)
+        .single();
+
+      if (!profile?.couple_id) {
+        Alert.alert('Error', 'No tienes una pareja vinculada.');
+        return;
+      }
+
+      coupleIdRef.current = profile.couple_id;
+      setCoupleId(profile.couple_id);
+      setBond(await loadCoupleBond(profile.couple_id));
+
+      const { data: petState, error: petError } = await supabase
+        .from('pet_state')
+        .select('*')
+        .eq('couple_id', profile.couple_id)
+        .maybeSingle();
+
+      if (petError) {
+        Alert.alert('Error', 'No se pudo cargar la mascota.');
+        return;
+      }
+
+      if (petState) {
+        const now = new Date();
+        const lastUpdated = new Date(petState.last_updated_at);
+        const hoursPassed = (now - lastUpdated) / (1000 * 60 * 60);
+
+        let newHunger = petState.hunger ?? 50;
+        let newHappiness = petState.happiness ?? 50;
+        let newSleep = petState.sleep ?? 50;
+        const isSleeping = petState.pet_action === 'sleeping';
+
+        if (hoursPassed > 0) {
+          newHunger = Math.max(0, newHunger - Math.floor(hoursPassed) * 5);
+          newHappiness = Math.max(0, newHappiness - Math.floor(hoursPassed) * 5);
+          const decayUnits = Math.floor(hoursPassed / 2);
+          if (isSleeping) {
+            newSleep = Math.min(100, newSleep + decayUnits * 5);
+          } else {
+            newSleep = Math.max(0, newSleep - decayUnits * 5);
+          }
+        }
+
+        applyStats({
+          hunger: newHunger,
+          happiness: newHappiness,
+          sleep: newSleep,
+          petAction: petState.pet_action || 'idle',
+        });
+
+        if (hoursPassed > 0) {
+          await supabase
+            .from('pet_state')
+            .update({
+              hunger: newHunger,
+              happiness: newHappiness,
+              sleep: newSleep,
+              last_updated_at: now.toISOString(),
+            })
+            .eq('couple_id', profile.couple_id);
+        }
+      } else {
+        const defaultState = {
+          couple_id: profile.couple_id,
+          hunger: 50,
+          happiness: 50,
+          sleep: 50,
+          pet_action: 'idle',
+          last_updated_at: new Date().toISOString(),
+        };
+        const { error: insertError } = await supabase
+          .from('pet_state')
+          .insert(defaultState);
+        if (insertError) {
+          Alert.alert('Error', 'No se pudo crear el estado de la mascota.');
+          return;
+        }
+        applyStats({ hunger: 50, happiness: 50, sleep: 50, petAction: 'idle' });
+      }
+    } catch (err) {
+      console.error('Error al cargar la mascota:', err);
+      Alert.alert('Error', 'Ocurrió un error inesperado.');
+    } finally {
+      setLoaded(true);
+    }
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchPetState();
+    }, [fetchPetState])
+  );
 
   // ── Persistir estado en Supabase (con verificación de error) ─────
   const persistPetState = async (newHunger, newHappiness, newSleep, newAction) => {
-    if (!coupleId) {
+    const id = coupleIdRef.current;
+    if (!id) {
       Alert.alert('Error', 'No se ha encontrado el ID de la pareja. Recarga la pantalla.');
       return false;
     }
@@ -179,7 +197,7 @@ const PetScreen = () => {
         pet_action: newAction,
         last_updated_at: now,
       })
-      .eq('couple_id', coupleId);
+      .eq('couple_id', id);
 
     if (error) {
       console.error('Error al guardar estado de mascota:', error);
@@ -200,13 +218,17 @@ const PetScreen = () => {
 
   // ── Tap the dog → floating hearts + happiness boost ────────────
   const handlePetTap = async () => {
-    if (petAction === 'sleeping') return;
+    const current = statsRef.current;
+    if (current.petAction === 'sleeping') return;
 
-    const newHappiness = Math.min(happiness + 10, 100);
-    setHappiness(newHappiness);
-    const success = await persistPetState(hunger, newHappiness, sleep, petAction);
+    const next = {
+      ...current,
+      happiness: Math.min(current.happiness + 10, 100),
+    };
+    applyStats(next);
+    const success = await persistPetState(next.hunger, next.happiness, next.sleep, next.petAction);
     if (!success) {
-      setHappiness(happiness); // revertir
+      applyStats(current);
       return;
     }
 
@@ -233,34 +255,47 @@ const PetScreen = () => {
 
   // ── Tap the food bowl → start eating ──────────────────────────
   const handleFeed = async () => {
-    if (petAction === 'sleeping') return;
+    const current = statsRef.current;
+    if (current.petAction === 'sleeping') return;
 
-    const newHunger = Math.min(hunger + 15, 100);
-    setHunger(newHunger);
-    setPetAction('eating');
-    const success = await persistPetState(newHunger, happiness, sleep, 'eating');
+    const next = {
+      ...current,
+      hunger: Math.min(current.hunger + 15, 100),
+      petAction: 'eating',
+    };
+    applyStats(next);
+    const token = ++eatToken.current;
+    const success = await persistPetState(next.hunger, next.happiness, next.sleep, 'eating');
     if (!success) {
-      setHunger(hunger);
-      setPetAction('idle');
+      applyStats(current);
+      eatToken.current += 1;
       return;
     }
 
-    setTimeout(async () => {
+    setTimeout(() => {
+      if (eatToken.current !== token) return;
       setPetAction(prev => {
-        if (prev === 'eating') {
-          persistPetState(newHunger, happiness, sleep, 'idle');
-          return 'idle';
-        }
-        return prev;
+        if (prev !== 'eating') return prev;
+        const latest = statsRef.current;
+        const idle = { ...latest, petAction: 'idle' };
+        statsRef.current = idle;
+        persistPetState(idle.hunger, idle.happiness, idle.sleep, 'idle');
+        return 'idle';
       });
     }, 3000);
   };
 
   // ── Tap the bed → toggle sleeping ─────────────────────────────
   const handleBedToggle = async () => {
-    const newAction = petAction === 'sleeping' ? 'idle' : 'sleeping';
-    setPetAction(newAction);
-    await persistPetState(hunger, happiness, sleep, newAction);
+    const current = statsRef.current;
+    const next = {
+      ...current,
+      petAction: current.petAction === 'sleeping' ? 'idle' : 'sleeping',
+    };
+    if (current.petAction === 'eating') eatToken.current += 1;
+    applyStats(next);
+    const success = await persistPetState(next.hunger, next.happiness, next.sleep, next.petAction);
+    if (!success) applyStats(current);
   };
 
   // ── Progress bar component (retro 8‑bit) ──────────────────────
@@ -300,9 +335,13 @@ const PetScreen = () => {
       resizeMode="cover"
     >
       <View style={[styles.hud, { backgroundColor: theme.cardBackground }]}>
-        <ProgressBar label="HUNGER" value={hunger} color="#FF8C00" />
-        <ProgressBar label="HAPPINESS" value={happiness} color="#FF69B4" />
-        <ProgressBar label="SLEEP" value={sleep} color="#4169E1" />
+        <ProgressBar label="Hambre" value={hunger} color="#FF8C00" />
+        <ProgressBar label="Ánimo" value={happiness} color="#FF69B4" />
+        <ProgressBar label="Sueño" value={sleep} color="#4169E1" />
+        <ProgressBar label="Amor" value={bond} color="#E11D48" />
+        <Text style={[styles.bondHint, { color: theme.textSecondary }]}>
+          Se llena con toques, citas y rutinas
+        </Text>
       </View>
 
       <View style={styles.petArea}>
@@ -357,7 +396,7 @@ const PetScreen = () => {
           onPress={handleFeed}
         >
           <Image source={bowlImg} style={styles.itemIcon} resizeMode="contain" />
-          <Text style={[styles.itemLabel, { color: theme.textSecondary }]}>FOOD</Text>
+          <Text style={[styles.itemLabel, { color: theme.textSecondary }]}>Comida</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -366,7 +405,7 @@ const PetScreen = () => {
         >
           <Image source={bedImg} style={styles.itemIcon} resizeMode="contain" />
           <Text style={[styles.itemLabel, { color: theme.textSecondary }]}>
-            {petAction === 'sleeping' ? 'WAKE UP' : 'SLEEP'}
+            {petAction === 'sleeping' ? 'Despertar' : 'Dormir'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -384,8 +423,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    fontFamily: 'PressStart2P-Regular',
     fontSize: 16,
+    textAlign: 'center',
+    paddingHorizontal: 24,
   },
   backgroundImage: {
     flex: 1,
@@ -405,9 +445,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   progressLabel: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 8,
-    width: 65,
+    fontSize: 12,
+    fontWeight: '700',
+    width: 72,
   },
   barBg: {
     flex: 1,
@@ -420,10 +460,15 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   progressValue: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 8,
-    width: 35,
+    fontSize: 12,
+    width: 42,
     textAlign: 'right',
+  },
+  bondHint: {
+    fontSize: 13,
+    textAlign: 'center',
+    marginTop: 4,
+    marginBottom: 6,
   },
   petArea: {
     flex: 1,
@@ -480,8 +525,8 @@ const styles = StyleSheet.create({
     height: 36,
   },
   itemLabel: {
-    fontFamily: 'PressStart2P-Regular',
-    fontSize: 8,
+    fontSize: 13,
+    fontWeight: '700',
     marginTop: 4,
   },
 });
