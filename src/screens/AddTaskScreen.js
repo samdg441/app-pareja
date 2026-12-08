@@ -224,20 +224,21 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: 'PressStart2P-Regular',
-    fontSize: 14,
+    fontSize: 18,
     textAlign: 'center',
     marginBottom: 25,
   },
   input: {
-    fontSize: 16,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
     borderWidth: 3,
     padding: 12,
     marginBottom: 20,
     borderRadius: 0,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 13,
     marginBottom: 12,
   },
   scaleGrid: {
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   scaleCard: {
     width: '48%',
     borderWidth: 3,
-    borderRadius: 8,
+    borderRadius: 0,
     padding: 12,
     marginBottom: 15,
     alignItems: 'center',
@@ -260,14 +261,14 @@ const styles = StyleSheet.create({
   scaleDot: {
     width: 16,
     height: 16,
-    borderRadius: 4,
+    borderRadius: 0,
     marginHorizontal: 2,
     borderWidth: 1,
     borderColor: '#000',
   },
   scaleName: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
   },
   levelRow: {
     flexDirection: 'row',
@@ -280,11 +281,12 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#000',
     marginRight: 12,
-    borderRadius: 4,
+    borderRadius: 0,
   },
   levelInput: {
     flex: 1,
-    fontSize: 16,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
     borderWidth: 2,
     padding: 10,
   },
@@ -296,7 +298,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   saveButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 14,
   },
 });

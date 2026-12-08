@@ -1,0 +1,47 @@
+Genera UNA imagen por prompt, en este orden. En cada una adjunta el sprite del perro negro como referencia de estilo (el grosor del píxel), no para copiar al perro en todos los iconos.
+
+Todas salen en un cuadrado del mismo tamaño. Un solo símbolo, centrado, que ocupe casi todo el cuadro. Sin palabras, sin letras, sin números, sin marco, sin sombra, sin brillo 3D, sin degradado.
+
+Fondo magenta sólido #FF00FF en toda la imagen, para poder recortarlo. El dibujo no puede usar magenta.
+
+================================================================================
+ESTILO FIJO (ya va incluido en cada prompt)
+================================================================================
+
+Square 16-bit pixel-art app icon, single symbol centered, filling most of the canvas with a small even margin. Same pixel size and same chunky 1px dark outline as the attached dog sprite. Flat Tamagotchi / Game Boy color, hard pixels only, limited palette, no anti-aliasing, no gradients, no gloss, no bevel, no drop shadow, no outer glow, no text, no letters, no numbers, no border frame. Solid pure magenta background #FF00FF. Do not use magenta anywhere in the symbol.
+
+================================================================================
+1. INICIO — casa
+================================================================================
+
+Square 16-bit pixel-art app icon, single symbol centered, filling most of the canvas with a small even margin. Same pixel size and same chunky 1px dark outline as the attached dog sprite. Flat Tamagotchi / Game Boy color, hard pixels only, limited palette, no anti-aliasing, no gradients, no gloss, no bevel, no drop shadow, no outer glow, no text, no letters, no numbers, no border frame. Solid pure magenta background #FF00FF. Do not use magenta anywhere in the symbol. A simple front-view house: triangular roof, square body, one door, one window. Dusty pink roof, warm cream walls, dark outline. One house only.
+
+================================================================================
+2. CALENDARIO — hoja
+================================================================================
+
+Square 16-bit pixel-art app icon, single symbol centered, filling most of the canvas with a small even margin. Same pixel size and same chunky 1px dark outline as the attached dog sprite. Flat Tamagotchi / Game Boy color, hard pixels only, limited palette, no anti-aliasing, no gradients, no gloss, no bevel, no drop shadow, no outer glow, no text, no letters, no numbers, no border frame. Solid pure magenta background #FF00FF. Do not use magenta anywhere in the symbol. A flat calendar page: a rectangle with a darker header band and a grid of empty day squares, two small binding rings on top. Cream page, muted blue header. Not a 3D button. One calendar only.
+
+================================================================================
+3. RUTINA — más
+================================================================================
+
+Square 16-bit pixel-art app icon, single symbol centered, filling most of the canvas with a small even margin. Same pixel size and same chunky 1px dark outline as the attached dog sprite. Flat Tamagotchi / Game Boy color, hard pixels only, limited palette, no anti-aliasing, no gradients, no gloss, no bevel, no drop shadow, no outer glow, no text, no letters, no numbers, no border frame. Solid pure magenta background #FF00FF. Do not use magenta anywhere in the symbol. A chunky plus sign made of square pixels, equal arm thickness, dark outline, soft green fill. Not a glossy round button. One plus only.
+
+================================================================================
+4. MASCOTA — cara del perro
+================================================================================
+
+Square 16-bit pixel-art app icon, single symbol centered, filling most of the canvas with a small even margin. Same pixel size and same chunky 1px dark outline as the attached dog sprite. Flat Tamagotchi / Game Boy color, hard pixels only, limited palette, no anti-aliasing, no gradients, no gloss, no bevel, no drop shadow, no outer glow, no text, no letters, no numbers, no border frame. Solid pure magenta background #FF00FF. Do not use magenta anywhere in the symbol. Front view of the same black dog's head only: broad muzzle, floppy ears, dark eyes, small white mark on the chest just under the chin. No body, no bowl. One head only.
+
+================================================================================
+5. PERFIL — persona
+================================================================================
+
+Square 16-bit pixel-art app icon, single symbol centered, filling most of the canvas with a small even margin. Same pixel size and same chunky 1px dark outline as the attached dog sprite. Flat Tamagotchi / Game Boy color, hard pixels only, limited palette, no anti-aliasing, no gradients, no gloss, no bevel, no drop shadow, no outer glow, no text, no letters, no numbers, no border frame. Solid pure magenta background #FF00FF. Do not use magenta anywhere in the symbol. A simple person bust: round head, two dot eyes, small smile, shoulders, one hair color. Cream skin, dark outline. Not a photo, not an emoji. One person only.
+
+================================================================================
+6. AJUSTES — engranaje
+================================================================================
+
+Square 16-bit pixel-art app icon, single symbol centered, filling most of the canvas with a small even margin. Same pixel size and same chunky 1px dark outline as the attached dog sprite. Flat Tamagotchi / Game Boy color, hard pixels only, limited palette, no anti-aliasing, no gradients, no gloss, no bevel, no drop shadow, no outer glow, no text, no letters, no numbers, no border frame. Solid pure magenta background #FF00FF. Do not use magenta anywhere in the symbol. A flat gear with eight square teeth and a round hole in the center. Warm gray metal, dark outline. Not a photo of a cog, no word on it. One gear only.

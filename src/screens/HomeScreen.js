@@ -31,6 +31,11 @@ const heartImages = [
 
 // ─── Función de registro de notificaciones push ─────────────────
 const registerForPushNotificationsAsync = async () => {
+  // En Expo Go el canal de Android revienta con NullPointerException.
+  if (Constants.executionEnvironment === 'storeClient') {
+    return null;
+  }
+
   if (!Device.isDevice) {
     Alert.alert(
       'Dispositivo no físico',
@@ -54,7 +59,6 @@ const registerForPushNotificationsAsync = async () => {
       return null;
     }
 
-    // Configuración del canal para Android
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
         name: 'default',
@@ -83,8 +87,7 @@ const registerForPushNotificationsAsync = async () => {
 
     return tokenData.data;
   } catch (error) {
-    Alert.alert('No se pudieron activar las notificaciones', error.message);
-    console.error('registerForPushNotificationsAsync error:', error);
+    console.warn('registerForPushNotificationsAsync error:', error?.message);
     return null;
   }
 };
@@ -155,13 +158,17 @@ const HomeScreen = () => {
 
     channel.on('broadcast', { event: 'touch_received' }, async () => {
       Vibration.vibrate([0, 150, 100, 150]);
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: '¡Zumbido de Amor! ⚡️',
-          body: 'Tu pareja te ha enviado un toque',
-        },
-        trigger: null,
-      });
+      try {
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: '¡Zumbido de Amor! ⚡️',
+            body: 'Tu pareja te ha enviado un toque',
+          },
+          trigger: null,
+        });
+      } catch (error) {
+        console.warn('Aviso local no disponible:', error?.message);
+      }
       showRetroToast('¡Tu pareja te envió un toque! ⚡️');
     });
 
@@ -436,10 +443,11 @@ const styles = StyleSheet.create({
     padding: 12,
     alignItems: 'center',
     zIndex: 10,
-    borderRadius: 4,
+    borderRadius: 0,
   },
   toastText: {
-    fontSize: 14,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
     textAlign: 'center',
   },
   title: {
@@ -449,10 +457,11 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   subtitle: {
-    fontSize: 16,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
     textAlign: 'center',
     marginBottom: 30,
-    lineHeight: 22,
+    lineHeight: 18,
   },
   heartBox: {
     width: 200,
@@ -476,8 +485,8 @@ const styles = StyleSheet.create({
     borderColor: '#000',
   },
   sendButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
     textAlign: 'center',
   },
   statusContainer: {
@@ -487,7 +496,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   statusText: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
   },
 });

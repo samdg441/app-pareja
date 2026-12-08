@@ -96,9 +96,13 @@ export default function App() {
 
   useEffect(() => {
     (async () => {
-      const granted = await setupNotifications();
-      if (granted) {
-        await scheduleDailyHabitReminder(20, 0);
+      try {
+        const granted = await setupNotifications();
+        if (granted) {
+          await scheduleDailyHabitReminder(20, 0);
+        }
+      } catch (error) {
+        console.warn('Notificaciones no disponibles:', error?.message);
       }
     })();
   }, []);

@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 export const ANDROID_CHANNEL_ID = 'default';
@@ -34,13 +35,24 @@ export function parseLocalDate(dateStr) {
  * Devuelve true si hay permiso concedido.
  */
 export async function setupNotifications() {
+  // Expo Go no trae el módulo nativo del canal. En una build instalada sí.
+  if (Constants.executionEnvironment === 'storeClient') {
+    return false;
+  }
+
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-      name: 'Recordatorios',
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 150, 100, 150],
-      lightColor: '#FF69B4',
-    });
+    try {
+      await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
+        name: 'Recordatorios',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 150, 100, 150],
+        lightColor: '#FF69B4',
+      });
+    } catch (error) {
+      // Expo Go en Android rechaza este canal con un NullPointerException nativo.
+      console.warn('Canal de notificaciones no disponible:', error?.message);
+      return false;
+    }
   }
 
   if (!Device.isDevice) return false;

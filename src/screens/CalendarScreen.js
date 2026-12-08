@@ -9,7 +9,7 @@ import {
   Alert,
   StyleSheet,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTheme } from '../theme/ThemeContext';
 import { supabase } from '../lib/supabase';
 import { syncEventReminders, parseLocalDate } from '../lib/notifications';
@@ -22,6 +22,7 @@ const MONTH_NAMES = [
 
 const CalendarScreen = () => {
   const { theme } = useTheme();
+  const navigation = useNavigation();
 
   // Estados generales
   const [currentView, setCurrentView] = useState('my_habits');
@@ -282,8 +283,20 @@ const CalendarScreen = () => {
       return (
         <View style={styles.emptyContainer}>
           <Text style={[styles.emptyText, { color: theme.textPrimary }]}>
-            No hay hábitos registrados.{'\n'}¡Crea uno nuevo!
+            {readOnly
+              ? 'Tu pareja todavía no tiene hábitos.'
+              : 'Todavía no hay hábitos.'}
           </Text>
+          {!readOnly && (
+            <TouchableOpacity
+              style={[styles.emptyButton, { backgroundColor: theme.primary }]}
+              onPress={() => navigation.navigate('AddTask')}
+            >
+              <Text style={[styles.registerButtonText, { color: theme.headerTint }]}>
+                CREAR RUTINA
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       );
     }
@@ -625,9 +638,18 @@ const styles = StyleSheet.create({
     marginTop: 60,
   },
   emptyText: {
-    fontSize: 16,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 12,
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 22,
+  },
+  emptyButton: {
+    marginTop: 28,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    borderWidth: 4,
+    borderColor: '#000',
+    alignItems: 'center',
   },
   tabRow: {
     flexDirection: 'row',
@@ -642,11 +664,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 3,
-    borderRadius: 4,
+    borderRadius: 0,
   },
   tabText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 8,
   },
   trackerSelector: {
     flexDirection: 'row',
@@ -655,13 +677,14 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   trackerName: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
     marginHorizontal: 10,
     textAlign: 'center',
     flexShrink: 1,
   },
   arrow: {
+    fontFamily: 'PressStart2P-Regular',
     fontSize: 20,
   },
   monthNav: {
@@ -672,8 +695,8 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   monthText: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 14,
   },
   weekdayRow: {
     flexDirection: 'row',
@@ -685,8 +708,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   weekdayText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
   },
   grid: {
     flexDirection: 'row',
@@ -707,13 +730,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dayText: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
   },
   eventDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: 0,
     position: 'absolute',
     bottom: 3,
   },
@@ -723,8 +746,8 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   eventListTitle: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 12,
     marginBottom: 10,
   },
   eventItem: {
@@ -736,10 +759,12 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
   },
   eventText: {
-    fontSize: 15,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
     flex: 1,
   },
   deleteEvent: {
+    fontFamily: 'PressStart2P-Regular',
     fontSize: 14,
     paddingHorizontal: 8,
   },
@@ -751,8 +776,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addEventText: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
   },
   registerButton: {
     marginVertical: 20,
@@ -762,8 +787,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   registerButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 13,
   },
   // Modal
   modalOverlay: {
@@ -775,7 +800,7 @@ const styles = StyleSheet.create({
   modalBox: {
     width: '85%',
     borderWidth: 4,
-    borderRadius: 8,
+    borderRadius: 0,
     padding: 20,
     alignItems: 'center',
   },
@@ -785,7 +810,8 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   modalDate: {
-    fontSize: 16,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 12,
     marginBottom: 15,
   },
   intensityRow: {
@@ -803,8 +829,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   intensityText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 9,
     color: '#000',
     textAlign: 'center',
   },
@@ -817,11 +843,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   saveButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 13,
   },
   cancelText: {
-    fontSize: 15,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
     marginTop: 5,
   },
   input: {
@@ -829,6 +856,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     padding: 10,
     marginBottom: 15,
-    fontSize: 16,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
   },
 });

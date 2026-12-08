@@ -13,10 +13,12 @@ import {
   Animated,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme, resolveThemeKey, THEME_LABELS } from '../theme/ThemeContext';
 import { supabase } from '../lib/supabase';
 import { linkPartner } from '../lib/pairing';
+import { isImageAvatar, makePhotoAvatar, makePixelAvatar } from '../lib/pixelAvatar';
 
 const gearIcon = require('../../assets/ggear.png');
 
@@ -62,6 +64,8 @@ const ProfileScreen = () => {
   const [partnerCode, setPartnerCode] = useState('');
   const [linking, setLinking] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [pickingAvatar, setPickingAvatar] = useState(false);
+  const [avatarDraft, setAvatarDraft] = useState(null);
 
   // ── Guardar tema ──────────────────────────────────────────────
   const [savedThemeKey, setSavedThemeKey] = useState(null);
@@ -199,6 +203,38 @@ const ProfileScreen = () => {
     navigation.getParent()?.replace('Auth');
   };
 
+  const handlePickAvatar = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      showRetroToast('Necesito permiso para ver tus fotos', '⚠️');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets?.[0]?.uri) return;
+
+    setPickingAvatar(true);
+    try {
+      const uri = result.assets[0].uri;
+      const [pixel, photo] = await Promise.all([
+        makePixelAvatar(uri),
+        makePhotoAvatar(uri),
+      ]);
+      setAvatarDraft({ pixel, photo });
+      setEditAvatar(pixel);
+    } catch (err) {
+      console.error('Avatar error:', err);
+      showRetroToast('No se pudo preparar la foto', '❌');
+    } finally {
+      setPickingAvatar(false);
+    }
+  };
+
   const handleCopyCode = async () => {
     if (profile?.pairing_code) {
       await Clipboard.setStringAsync(profile.pairing_code);
@@ -288,11 +324,15 @@ const ProfileScreen = () => {
         {/* Header */}
         <View style={styles.headerRow}>
           <View style={[styles.avatar, { borderColor: theme.primary }]}>
-            <Text style={styles.avatarEmoji}>{profile?.avatar_url || '👤'}</Text>
+            {isImageAvatar(profile?.avatar_url) ? (
+              <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} />
+            ) : (
+              <Text style={styles.avatarEmoji}>{profile?.avatar_url || '👤'}</Text>
+            )}
           </View>
           <View style={styles.headerText}>
             <Text style={[styles.playerName, { color: theme.primary }]}>
-              {profile?.username || 'PLAYER_ONE'}
+              {profile?.username || 'Jugador'}
             </Text>
             <Text style={[styles.level, { color: theme.textSecondary }]}>
               Nivel {Math.floor(touches / 10) + 1}
@@ -363,32 +403,74 @@ const ProfileScreen = () => {
               onChangeText={setEditUsername}
             />
 
-            <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>AVATAR</Text>
+            <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>Avatar</Text>
             <View style={styles.avatarRow}>
               {AVATAR_PRESETS.map((emoji, index) => (
                 <TouchableOpacity
                   key={index}
                   style={[styles.avatarOption, { borderColor: editAvatar === emoji ? theme.primary : theme.border }]}
-                  onPress={() => setEditAvatar(emoji)}
+                  onPress={() => {
+                    setAvatarDraft(null);
+                    setEditAvatar(emoji);
+                  }}
                 >
                   <Text style={styles.avatarEmojiSmall}>{emoji}</Text>
                 </TouchableOpacity>
               ))}
             </View>
-            <TextInput
-              style={[styles.input, { color: theme.textPrimary, borderColor: theme.border, marginTop: 8 }]}
-              placeholder="o pega un enlace"
-              placeholderTextColor={theme.textSecondary}
-              value={editAvatar}
-              onChangeText={setEditAvatar}
-            />
+            <TouchableOpacity
+              style={[styles.modalButton, { backgroundColor: theme.primary }]}
+              onPress={handlePickAvatar}
+              disabled={pickingAvatar}
+            >
+              {pickingAvatar ? (
+                <ActivityIndicator color={theme.headerTint} />
+              ) : (
+                <Text style={[styles.modalButtonText, { color: theme.headerTint }]}>Elegir foto</Text>
+              )}
+            </TouchableOpacity>
+            {avatarDraft && (
+              <View style={styles.avatarChoiceRow}>
+                {[
+                  ['Pixel', avatarDraft.pixel],
+                  ['Foto', avatarDraft.photo],
+                ].map(([label, uri]) => {
+                  const selected = editAvatar === uri;
+                  return (
+                    <TouchableOpacity
+                      key={label}
+                      style={[
+                        styles.avatarChoice,
+                        { borderColor: selected ? theme.primary : theme.border },
+                      ]}
+                      onPress={() => setEditAvatar(uri)}
+                    >
+                      <Image source={{ uri }} style={styles.avatarChoiceImage} />
+                      <Text style={[styles.avatarChoiceLabel, { color: theme.textPrimary }]}>{label}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+            {!isImageAvatar(editAvatar) && (
+              <TextInput
+                style={[styles.input, { color: theme.textPrimary, borderColor: theme.border, marginTop: 8 }]}
+                placeholder="o pega un enlace"
+                placeholderTextColor={theme.textSecondary}
+                value={editAvatar}
+                onChangeText={setEditAvatar}
+              />
+            )}
 
             <Text style={[styles.inputLabel, { color: theme.textPrimary }]}>Código</Text>
             <View style={styles.codeRow}>
               <Text style={[styles.codeText, { color: theme.primary }]}>
                 {profile?.pairing_code || '------'}
               </Text>
-              <TouchableOpacity onPress={handleCopyCode} style={styles.copyButton}>
+              <TouchableOpacity
+                onPress={handleCopyCode}
+                style={[styles.copyButton, { backgroundColor: theme.primary, borderColor: theme.border }]}
+              >
                 <Text style={[styles.copyButtonText, { color: theme.headerTint }]}>Copiar</Text>
               </TouchableOpacity>
             </View>
@@ -435,8 +517,11 @@ const ProfileScreen = () => {
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-              <Text style={[styles.logoutText, { color: '#FF4444' }]}>CERRAR SESIÓN</Text>
+            <TouchableOpacity
+              style={[styles.logoutButton, { borderColor: theme.primary }]}
+              onPress={handleLogout}
+            >
+              <Text style={[styles.logoutText, { color: theme.primary }]}>CERRAR SESIÓN</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.closeButton} onPress={() => setIsSettingsVisible(false)}>
@@ -458,6 +543,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
+    fontFamily: 'PressStart2P-Regular',
     fontSize: 16,
   },
   retroToast: {
@@ -469,55 +555,61 @@ const styles = StyleSheet.create({
     padding: 12,
     alignItems: 'center',
     zIndex: 10,
-    borderRadius: 4,
+    borderRadius: 0,
   },
   toastText: {
-    fontSize: 14,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
     textAlign: 'center',
   },
   container: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
   gearContainer: { position: 'absolute', top: 20, right: 20, zIndex: 10 },
-  gearImage: { width: 68, height: 68 },
+  gearImage: { width: 40, height: 40 },
   headerRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 25 },
-  avatar: { width: 70, height: 70, borderRadius: 10, borderWidth: 3, justifyContent: 'center', alignItems: 'center', marginRight: 15 },
+  avatar: { width: 70, height: 70, borderRadius: 0, borderWidth: 3, justifyContent: 'center', alignItems: 'center', marginRight: 15, overflow: 'hidden' },
+  avatarImage: { width: '100%', height: '100%' },
   avatarEmoji: { fontSize: 36 },
   headerText: { flex: 1 },
-  playerName: { fontSize: 20, fontWeight: '700', marginBottom: 4 },
-  level: { fontSize: 14 },
+  playerName: { fontFamily: 'PressStart2P-Regular', fontSize: 16, marginBottom: 4 },
+  level: { fontFamily: 'PressStart2P-Regular', fontSize: 12 },
   statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  statCard: { flex: 1, borderWidth: 2, paddingVertical: 15, alignItems: 'center', marginHorizontal: 5, borderRadius: 4 },
-  statValue: { fontSize: 28, fontWeight: '700' },
-  statLabel: { fontSize: 13, marginTop: 5 },
-  partnerBox: { borderWidth: 2, padding: 15, alignItems: 'center', marginBottom: 25, borderRadius: 4 },
-  partnerTitle: { fontSize: 13, marginBottom: 8 },
-  partnerName: { fontSize: 18, fontWeight: '700' },
+  statCard: { flex: 1, borderWidth: 2, paddingVertical: 15, alignItems: 'center', marginHorizontal: 5, borderRadius: 0 },
+  statValue: { fontFamily: 'PressStart2P-Regular', fontSize: 22 },
+  statLabel: { fontFamily: 'PressStart2P-Regular', fontSize: 10, marginTop: 5 },
+  partnerBox: { borderWidth: 2, padding: 15, alignItems: 'center', marginBottom: 25, borderRadius: 0 },
+  partnerTitle: { fontFamily: 'PressStart2P-Regular', fontSize: 12, marginBottom: 8 },
+  partnerName: { fontFamily: 'PressStart2P-Regular', fontSize: 14 },
   sectionTitle: { fontFamily: 'PressStart2P-Regular', fontSize: 14, marginBottom: 15, textAlign: 'center' },
   themeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  themeCard: { width: '48%', paddingVertical: 14, paddingHorizontal: 12, borderRadius: 10, marginBottom: 12, flexDirection: 'row', alignItems: 'center' },
-  colorPreview: { width: 20, height: 20, borderRadius: 4, marginRight: 10, borderWidth: 1, borderColor: '#000' },
-  themeName: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  themeCard: { width: '48%', paddingVertical: 14, paddingHorizontal: 12, borderRadius: 0, marginBottom: 12, flexDirection: 'row', alignItems: 'center' },
+  colorPreview: { width: 20, height: 20, borderRadius: 0, marginRight: 10, borderWidth: 1, borderColor: '#000' },
+  themeName: { fontFamily: 'PressStart2P-Regular', fontSize: 9, flexShrink: 1 },
   saveThemeButton: { marginTop: 20, paddingVertical: 14, borderWidth: 3, borderColor: '#000', alignItems: 'center', marginHorizontal: 20 },
-  saveThemeButtonText: { fontSize: 16, fontWeight: '700' },
+  saveThemeButtonText: { fontFamily: 'PressStart2P-Regular', fontSize: 14 },
   // Modal
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center' },
-  modalBox: { width: '85%', borderWidth: 4, borderRadius: 8, maxHeight: '85%' },
+  modalBox: { width: '85%', borderWidth: 4, borderRadius: 0, maxHeight: '85%' },
   modalScroll: { padding: 20, alignItems: 'center' },
   modalTitle: { fontFamily: 'PressStart2P-Regular', fontSize: 16, marginBottom: 20 },
-  inputLabel: { fontSize: 13, fontWeight: '700', marginBottom: 4, alignSelf: 'flex-start' },
-  input: { fontSize: 16, borderWidth: 2, paddingHorizontal: 10, paddingVertical: 10, marginBottom: 15, width: '100%' },
+  inputLabel: { fontFamily: 'PressStart2P-Regular', fontSize: 11, marginBottom: 4, alignSelf: 'flex-start' },
+  input: { fontFamily: 'PressStart2P-Regular', fontSize: 11, borderWidth: 2, paddingHorizontal: 10, paddingVertical: 10, marginBottom: 15, width: '100%' },
   avatarRow: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginBottom: 10 },
-  avatarOption: { width: 50, height: 50, borderWidth: 2, justifyContent: 'center', alignItems: 'center', borderRadius: 8 },
+  avatarOption: { width: 50, height: 50, borderWidth: 2, justifyContent: 'center', alignItems: 'center', borderRadius: 0 },
   avatarEmojiSmall: { fontSize: 28 },
+  avatarChoiceRow: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginBottom: 12 },
+  avatarChoice: { width: 96, borderWidth: 3, alignItems: 'center', padding: 6 },
+  avatarChoiceImage: { width: 72, height: 72 },
+  avatarChoiceLabel: { fontFamily: 'PressStart2P-Regular', fontSize: 10, marginTop: 6 },
   codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: 15 },
-  codeText: { fontSize: 18, fontWeight: '700', letterSpacing: 4 },
-  copyButton: { backgroundColor: '#222', padding: 8, borderWidth: 2, borderColor: '#000' },
-  copyButtonText: { fontSize: 13, fontWeight: '700' },
-  linkedMessage: { fontSize: 14, marginBottom: 15 },
+  codeText: { fontFamily: 'PressStart2P-Regular', fontSize: 14, letterSpacing: 4 },
+  copyButton: { padding: 8, borderWidth: 2 },
+  copyButtonText: { fontFamily: 'PressStart2P-Regular', fontSize: 10 },
+  linkedMessage: { fontFamily: 'PressStart2P-Regular', fontSize: 12, marginBottom: 15 },
   modalButton: { width: '100%', paddingVertical: 12, borderWidth: 3, borderColor: '#000', alignItems: 'center', marginBottom: 10 },
-  modalButtonText: { fontSize: 16, fontWeight: '700' },
-  logoutButton: { width: '100%', paddingVertical: 12, borderWidth: 3, borderColor: '#FF4444', alignItems: 'center', marginBottom: 15, marginTop: 5 },
-  logoutText: { fontSize: 15, fontWeight: '700' },
+  modalButtonText: { fontFamily: 'PressStart2P-Regular', fontSize: 13 },
+  logoutButton: { width: '100%', paddingVertical: 12, borderWidth: 3, alignItems: 'center', marginBottom: 15, marginTop: 5 },
+  logoutText: { fontFamily: 'PressStart2P-Regular', fontSize: 12 },
   closeButton: { marginTop: 10, padding: 10 },
-  closeButtonText: { fontSize: 15 },
+  closeButtonText: { fontFamily: 'PressStart2P-Regular', fontSize: 11 },
 });

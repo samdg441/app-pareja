@@ -390,21 +390,21 @@ const PetScreen = () => {
         </View>
       </View>
 
-      <View style={[styles.itemsRow, { backgroundColor: theme.cardBackground }]}>
+      <View style={[styles.itemsRow, { backgroundColor: theme.cardBackground, borderTopColor: theme.border }]}>
         <TouchableOpacity
-          style={[styles.itemButton, { borderColor: theme.border }]}
+          style={[styles.itemButton, { borderColor: theme.border, backgroundColor: theme.cardBackground }]}
           onPress={handleFeed}
         >
           <Image source={bowlImg} style={styles.itemIcon} resizeMode="contain" />
-          <Text style={[styles.itemLabel, { color: theme.textSecondary }]}>Comida</Text>
+          <Text style={[styles.itemLabel, { color: theme.textPrimary }]}>Comida</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.itemButton, { borderColor: theme.border }]}
+          style={[styles.itemButton, { borderColor: theme.border, backgroundColor: theme.cardBackground }]}
           onPress={handleBedToggle}
         >
           <Image source={bedImg} style={styles.itemIcon} resizeMode="contain" />
-          <Text style={[styles.itemLabel, { color: theme.textSecondary }]}>
+          <Text style={[styles.itemLabel, { color: theme.textPrimary }]}>
             {petAction === 'sleeping' ? 'Despertar' : 'Dormir'}
           </Text>
         </TouchableOpacity>
@@ -423,6 +423,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
+    fontFamily: 'PressStart2P-Regular',
     fontSize: 16,
     textAlign: 'center',
     paddingHorizontal: 24,
@@ -445,8 +446,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   progressLabel: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 8,
     width: 72,
   },
   barBg: {
@@ -460,13 +461,16 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   progressValue: {
-    fontSize: 12,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 8,
     width: 42,
     textAlign: 'right',
   },
   bondHint: {
-    fontSize: 13,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 8,
     textAlign: 'center',
+    lineHeight: 14,
     marginTop: 4,
     marginBottom: 6,
   },
@@ -516,17 +520,14 @@ const styles = StyleSheet.create({
     width: 85,
     height: 75,
     borderWidth: 3,
-    borderColor: '#000',
-    backgroundColor: '#FFF',
-    borderRadius: 8,
   },
   itemIcon: {
     width: 36,
     height: 36,
   },
   itemLabel: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 8,
     marginTop: 4,
   },
 });

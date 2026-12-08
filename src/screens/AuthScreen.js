@@ -424,12 +424,13 @@ const styles = StyleSheet.create({
   box: {
     width: '100%',
     borderWidth: 3,
-    borderRadius: 4,
+    borderRadius: 0,
     padding: 15,
     marginVertical: 12,
   },
   input: {
-    fontSize: 16,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
     borderWidth: 2,
     borderRadius: 0,
     paddingHorizontal: 10,
@@ -444,8 +445,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   connectButtonText: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 12,
   },
   startButton: {
     width: '100%',
@@ -460,12 +461,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   switchText: {
-    fontSize: 14,
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 9,
     textAlign: 'center',
   },
   label: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 11,
     marginBottom: 8,
   },
   themeGrid: {
@@ -478,7 +480,7 @@ const styles = StyleSheet.create({
     width: '48%',
     paddingVertical: 10,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: 0,
     marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
@@ -486,19 +488,19 @@ const styles = StyleSheet.create({
   colorPreviewSmall: {
     width: 16,
     height: 16,
-    borderRadius: 4,
+    borderRadius: 0,
     marginRight: 8,
     borderWidth: 1,
     borderColor: '#000',
   },
   themeNameSmall: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 8,
     flexShrink: 1,
   },
   codeDisplay: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 13,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -511,7 +513,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   skipButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
   },
 });
