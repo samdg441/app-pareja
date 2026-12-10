@@ -127,6 +127,7 @@ const HomeScreen = () => {
   // ── Supabase: canal y couple_id ───────────────────────────────
   const channelRef = useRef(null);
   const [coupleId, setCoupleId] = useState(null);
+  const [coupleReady, setCoupleReady] = useState(false);
 
   // Obtener couple_id fresco cada vez que la pantalla obtiene el foco
   useFocusEffect(
@@ -139,10 +140,9 @@ const HomeScreen = () => {
           .select('couple_id, touches')
           .eq('id', user.id)
           .single();
-        if (profile?.couple_id) {
-          setCoupleId(profile.couple_id);
-        }
+        setCoupleId(profile?.couple_id ?? null);
         setTouchesCount(profile?.touches || 0);
+        setCoupleReady(true);
       };
       getCoupleId();
     }, [])
@@ -212,7 +212,18 @@ const HomeScreen = () => {
 
   // ── Envío de toque ────────────────────────────────────────────
   const sendTouch = async () => {
-    if (!coupleId || !channelRef.current) return;
+    if (!coupleReady) {
+      showRetroToast('Espera un momento y vuelve a tocar', '⏳');
+      return;
+    }
+    if (!coupleId) {
+      showRetroToast('Vincula a tu pareja en Perfil', '💔');
+      return;
+    }
+    if (!channelRef.current) {
+      showRetroToast('Espera un momento y vuelve a tocar', '⏳');
+      return;
+    }
 
     Vibration.vibrate([0, 150, 100, 150]);
 
@@ -232,11 +243,13 @@ const HomeScreen = () => {
           .eq('id', user.id)
           .single();
         const newTouches = (profile?.touches || 0) + 1;
-        await supabase
+        const { error: updateError } = await supabase
           .from('profiles')
           .update({ touches: newTouches })
           .eq('id', user.id);
+        if (updateError) throw updateError;
         setTouchesCount(newTouches);
+        showRetroToast('¡Toque enviado! 💖');
 
         // Obtener el token push de la pareja
         const { data: partnerProfile } = await supabase
@@ -266,9 +279,8 @@ const HomeScreen = () => {
       }
     } catch (error) {
       console.warn('sendTouch error:', error);
+      showRetroToast('No se pudo enviar el toque', '❌');
     }
-
-    showRetroToast('¡Toque enviado! 💖');
   };
 
   // ── Animación continua ────────────────────────────────────────

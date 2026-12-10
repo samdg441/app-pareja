@@ -227,6 +227,43 @@ const CalendarScreen = () => {
     }
   };
 
+  const handleDeleteTracker = () => {
+    if (currentView !== 'my_habits' || !selectedTrackerId || !currentUser) return;
+    const tracker = trackers.find((t) => t.id === selectedTrackerId);
+    if (!tracker) return;
+    Alert.alert(
+      'Borrar rutina',
+      `Se elimina "${tracker.name}" y los días registrados.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Borrar',
+          style: 'destructive',
+          onPress: async () => {
+            const { error: logsError } = await supabase
+              .from('tracker_logs')
+              .delete()
+              .eq('tracker_id', tracker.id)
+              .eq('user_id', currentUser.id);
+            if (logsError) {
+              Alert.alert('Error', logsError.message);
+              return;
+            }
+            const { error } = await supabase.from('trackers').delete().eq('id', tracker.id);
+            if (error) {
+              Alert.alert('Error', error.message);
+              return;
+            }
+            const rest = trackers.filter((t) => t.id !== tracker.id);
+            setTrackers(rest);
+            setSelectedTrackerId(rest[0]?.id ?? null);
+            setTrackerLogs({});
+          },
+        },
+      ]
+    );
+  };
+
   // Eliminar evento
   const handleDeleteEvent = async (eventId) => {
     const { error } = await supabase.from('events').delete().eq('id', eventId);
@@ -378,6 +415,15 @@ const CalendarScreen = () => {
               {tracker?.name || 'Seleccionar'}
             </Text>
           </View>
+        )}
+
+        {!readOnly && tracker && (
+          <TouchableOpacity
+            style={[styles.deleteTrackerButton, { borderColor: theme.primary }]}
+            onPress={handleDeleteTracker}
+          >
+            <Text style={[styles.deleteTrackerText, { color: theme.primary }]}>BORRAR RUTINA</Text>
+          </TouchableOpacity>
         )}
 
         {/* Navegación de mes */}
@@ -682,6 +728,18 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
     textAlign: 'center',
     flexShrink: 1,
+  },
+  deleteTrackerButton: {
+    alignSelf: 'center',
+    marginBottom: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderWidth: 3,
+  },
+  deleteTrackerText: {
+    fontFamily: 'PressStart2P-Regular',
+    fontSize: 10,
+    textAlign: 'center',
   },
   arrow: {
     fontFamily: 'PressStart2P-Regular',

@@ -64,6 +64,8 @@ const ProfileScreen = () => {
   const [partnerCode, setPartnerCode] = useState('');
   const [linking, setLinking] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [savingPassword, setSavingPassword] = useState(false);
   const [pickingAvatar, setPickingAvatar] = useState(false);
   const [avatarDraft, setAvatarDraft] = useState(null);
 
@@ -195,6 +197,25 @@ const ProfileScreen = () => {
       showRetroToast('Error al actualizar el perfil', '❌');
     } finally {
       setSavingProfile(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    const next = newPassword.trim();
+    if (next.length < 6) {
+      showRetroToast('La contraseña necesita 6 caracteres', '⚠️');
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: next });
+      if (error) throw error;
+      setNewPassword('');
+      showRetroToast('Contraseña actualizada', '🔒');
+    } catch (err) {
+      showRetroToast('No se pudo cambiar la contraseña', '❌');
+    } finally {
+      setSavingPassword(false);
     }
   };
 
@@ -504,6 +525,30 @@ const ProfileScreen = () => {
                 Ya están vinculados
               </Text>
             )}
+
+            <Text style={[styles.inputLabel, { color: theme.textPrimary, marginTop: 8 }]}>
+              Contraseña
+            </Text>
+            <TextInput
+              style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
+              placeholder="Nueva contraseña"
+              placeholderTextColor={theme.textSecondary}
+              value={newPassword}
+              onChangeText={setNewPassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
+            <TouchableOpacity
+              style={[styles.logoutButton, { borderColor: theme.primary, marginTop: 0 }]}
+              onPress={handleChangePassword}
+              disabled={savingPassword}
+            >
+              {savingPassword ? (
+                <ActivityIndicator color={theme.primary} />
+              ) : (
+                <Text style={[styles.logoutText, { color: theme.primary }]}>CAMBIAR CONTRASEÑA</Text>
+              )}
+            </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.modalButton, { backgroundColor: theme.primary, marginTop: 20 }]}
